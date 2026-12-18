@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VSTEP Writing Studio CTU 2026 — Chấm AI theo Official Rating Scale</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --line-soft: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --err: #b91c1c;
+      --err-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 18px rgba(15, 23, 42, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); line-height: 1.5; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-lab { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+
+    @media (max-width: 980px) {
+      .grid-lab, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Header & Nav */
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .header-inner {
+      max-width: 1280px; margin: 0 auto; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+    .brand-sub { font-size: 12px; color: var(--muted); margin: 0; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 12px; border: 1px solid var(--line-soft); }
+    .tab-btn {
+      border: 0; background: transparent; padding: 7px 13px; border-radius: 9px;
+      font-size: 13px; font-weight: 600; color: var(--muted); transition: all 0.15s ease;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface); border: 1px solid var(--line-soft);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0 0 4px; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .label { display: block; font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+
+    .input, .select, .textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 10px;
+      padding: 9px 11px; background: var(--surface); font-size: 13.5px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+    .textarea { resize: vertical; min-height: 240px; line-height: 1.65; }
+
+    .btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-2); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn-danger { border-color: #fecaca; color: var(--err); background: #fff; }
+    .btn-danger:hover:not(:disabled) { background: var(--err-soft); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 700; border: 1px solid transparent;
+    }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); border-color: #a7f3d0; }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border-color: #fde68a; }
+    .badge-err { background: var(--err-soft); color: var(--err); border-color: #fecaca; }
+    .badge-info { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+
+    /* API Bar */
+    .api-bar {
+      background: linear-gradient(135deg, #eff6ff 0%, #ffffff 65%);
+      border: 1px solid #bfdbfe; border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+    }
+    .api-grid { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(175px, 1fr) auto; gap: 10px; align-items: end; }
+    @media (max-width: 820px) { .api-grid { grid-template-columns: 1fr; } }
+
+    /* Progress & Timer */
+    .progress-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.2s ease, background 0.2s ease; }
+    .timer-box { font-family: var(--font-mono); font-size: 20px; font-weight: 800; padding: 4px 10px; border-radius: 10px; background: #0f172a; color: #f8fafc; }
+
+    /* Spinner */
+    .spinner {
+      width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff; border-radius: 50%; animation: spin 0.75s linear infinite; display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Alert / Banner */
+    .banner { border-radius: 12px; padding: 12px 14px; font-size: 13px; border: 1px solid var(--line-soft); }
+    .banner-warn { background: var(--warn-soft); border-color: #fcd34d; color: #78350f; }
+    .banner-err { background: var(--err-soft); border-color: #fca5a5; color: #7f1d1d; }
+    .banner-ok { background: var(--ok-soft); border-color: #6ee7b7; color: #064e3b; }
+
+    /* Score / Report */
+    .score-pill {
+      background: var(--primary-soft); border: 1px solid #bfdbfe; color: var(--primary);
+      border-radius: 12px; padding: 8px 14px; text-align: right; min-width: 96px;
+    }
+    .score-val { font-size: 24px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .crit-card { border: 1px solid var(--line-soft); background: var(--surface-2); border-radius: 12px; padding: 12px; }
+    .quote { border-left: 3px solid var(--primary); padding: 4px 10px; background: #fff; border-radius: 0 8px 8px 0; font-size: 12.5px; color: #334155; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 700; position: sticky; top: 0; }
+
+    /* Toast */
+    #toast-wrap { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
+    .toast { background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1 class="brand-title">VSTEP Writing Studio · CTU 2026</h1>
+        <p class="brand-sub">Luyện viết 100% Writing · Chấm AI bám sát Official Rating Scale (0–10)</p>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Điều hướng">
+        <button class="tab-btn active" data-tab="lab" role="tab">Trình luyện viết</button>
+        <button class="tab-btn" data-tab="rating" role="tab">Thang điểm chuẩn</button>
+        <button class="tab-btn" data-tab="history" role="tab">Lịch sử bài viết (<span id="hist-count">0</span>)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <!-- 1. Prominent API Key Bar right on Main Workspace -->
+    <section class="api-bar" id="api-bar" aria-label="Cấu hình Gemini API">
+      <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+        <div class="row">
+          <strong>Gemini API Key (Chấm AI trực tiếp)</strong>
+          <span id="api-status-badge" class="badge badge-warn">Chưa có API Key</span>
+        </div>
+        <div class="row">
+          <label class="row" style="font-size: 12.5px; cursor: pointer;">
+            <input type="checkbox" id="sync-scores-toggle" checked />
+            Tự động đồng bộ điểm AI vào 4 thanh trượt
+          </label>
+          <button type="button" class="btn btn-sm" id="btn-toggle-api-bar">Thu gọn</button>
+        </div>
+      </div>
+
+      <div id="api-bar-body" class="api-grid">
+        <div>
+          <label class="label" for="api-key-input">Dán Gemini API Key (lưu tại localStorage trình duyệt)</label>
+          <div class="row" style="gap: 6px; flex-wrap: nowrap;">
+            <input id="api-key-input" type="password" class="input" placeholder="AIzaSy..." autocomplete="off" />
+            <button type="button" class="btn btn-sm" id="btn-show-hide-key">Hiện</button>
+          </div>
+        </div>
+        <div>
+          <label class="label" for="api-model-select">Model</label>
+          <select id="api-model-select" class="select">
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-save-key">Lưu Key</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-clear-key">Xóa Key</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: WRITING LAB -->
+    <section id="tab-lab" class="stack">
+      <!-- Prompt Controls -->
+      <div class="card stack">
+        <div class="row" style="justify-content: space-between;">
+          <div class="row">
+            <div class="tabs" style="padding: 3px;">
+              <button type="button" class="tab-btn active" id="btn-task1">Task 1 (~120 từ · 20 phút)</button>
+              <button type="button" class="tab-btn" id="btn-task2">Task 2 (≥250 từ · 40 phút)</button>
+            </div>
+            <span id="task-rule-badge" class="badge badge-info">Thư / Email phản hồi</span>
+          </div>
+          <div class="row">
+            <span id="timer-display" class="timer-box">20:00</span>
+            <button type="button" class="btn btn-sm btn-ok" id="btn-timer-start">Bắt đầu</button>
+            <button type="button" class="btn btn-sm" id="btn-timer-pause">Tạm dừng</button>
+            <button type="button" class="btn btn-sm" id="btn-timer-reset">Đặt lại</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="label" for="pack-filter">Bộ đề CTU 2026</label>
+            <select id="pack-filter" class="select">
+              <option value="ALL">Tất cả (6 gói CTU 2026 + Đề chuẩn)</option>
+              <option value="SAMPLE">Đề chuẩn minh họa (Jack / Air Pollution)</option>
+              <option value="06/2026">06/2026</option>
+              <option value="08/2026 (1)">08/2026 (1)</option>
+              <option value="08/2026 (2)">08/2026 (2)</option>
+              <option value="10/2026 (1)">10/2026 (1)</option>
+              <option value="10/2026 (2)">10/2026 (2)</option>
+              <option value="11/2026">11/2026</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="prompt-select">Chọn đề bài</label>
+            <select id="prompt-select" class="select"></select>
+          </div>
+        </div>
+
+        <div>
+          <div class="row" style="justify-content: space-between; margin-bottom: 5px;">
+            <label class="label" for="prompt-editor" style="margin: 0;">Nội dung đề bài (có thể sửa hoặc dán đề tự do)</label>
+            <label class="row" style="font-size: 12px; cursor: pointer;">
+              <input type="checkbox" id="use-custom-prompt" /> Dùng đề tự nhập
+            </label>
+          </div>
+          <textarea id="prompt-editor" class="textarea" style="min-height: 96px;"></textarea>
+        </div>
+      </div>
+
+      <div class="grid-lab">
+        <!-- Editor + AI Report -->
+        <div class="stack">
+          <div class="card stack">
+            <div class="row" style="justify-content: space-between;">
+              <div>
+                <h2 class="card-title">Bài viết của bạn</h2>
+                <div class="muted" id="word-target-info">Mục tiêu: ~120 từ (Task 1)</div>
+              </div>
+              <div class="row">
+                <select id="outline-select" class="select" style="width: auto; padding: 6px 9px; font-size: 12px;">
+                  <option value="">Chèn khung dàn ý...</option>
+                  <option value="task1_informal">Task 1 — Email/Thư bạn bè</option>
+                  <option value="task1_formal">Task 1 — Thư khiếu nại/Ứng tuyển</option>
+                  <option value="task2_opinion">Task 2 — Opinion / Agree-Disagree</option>
+                  <option value="task2_both">Task 2 — Discuss Both Views</option>
+                  <option value="task2_causes">Task 2 — Causes & Solutions / Pros & Cons</option>
+                </select>
+                <button type="button" class="btn btn-sm" id="btn-copy-essay">Copy bài</button>
+                <button type="button" class="btn btn-sm" id="btn-export-txt">Xuất .TXT</button>
+              </div>
+            </div>
+
+            <div class="progress-track"><div id="word-progress" class="progress-fill"></div></div>
+            <div class="row" style="justify-content: space-between; font-size: 12px;">
+              <span id="word-count-label">0 từ · 0 đoạn</span>
+              <span id="draft-save-status" class="muted">Tự động lưu nháp</span>
+            </div>
+
+            <textarea id="essay-editor" class="textarea" placeholder="Nhập bài viết tiếng Anh của bạn tại đây..."></textarea>
+
+            <div class="row" style="justify-content: space-between;">
+              <div class="row">
+                <button type="button" class="btn btn-primary" id="btn-submit-ai">
+                  <span class="spinner hidden" id="ai-spinner"></span>
+                  <span id="ai-btn-text">Nộp bài &amp; Chấm AI</span>
+                </button>
+                <button type="button" class="btn" id="btn-offline-grade">Chấm Offline (Scale CTU)</button>
+                <button type="button" class="btn btn-danger" id="btn-clear-essay">Xóa bài</button>
+              </div>
+              <span class="muted" id="submit-hint">Chấm theo 4 tiêu chí Official Rating Scale</span>
+            </div>
+          </div>
+
+          <!-- AI Grading Error / Fallback Banner -->
+          <div id="ai-status-banner" class="banner hidden"></div>
+
+          <!-- AI Grading Report Card -->
+          <div class="card stack" id="ai-report-card">
+            <div class="row" style="justify-content: space-between; border-bottom: 1px solid var(--line-soft); padding-bottom: 10px;">
+              <div>
+                <div class="row">
+                  <h2 class="card-title" style="margin: 0;">Báo cáo chấm AI</h2>
+                  <span id="ai-source-badge" class="badge badge-info">Chưa chấm</span>
+                </div>
+                <div class="muted" id="ai-report-meta">Nhấn "Nộp bài &amp; Chấm AI" để chấm theo Official Rating Scale.</div>
+              </div>
+              <div class="row">
+                <button type="button" class="btn btn-sm" id="btn-copy-report">Copy báo cáo</button>
+                <button type="button" class="btn btn-sm" id="btn-export-report">Xuất báo cáo .TXT</button>
+                <div class="score-pill">
+                  <div style="font-size: 10px; font-weight: 800; text-transform: uppercase;">Tổng điểm</div>
+                  <div class="score-val" id="ai-overall-val">—</div>
+                </div>
+              </div>
+            </div>
+            <div id="ai-report-body" class="muted">Chưa có báo cáo chấm cho bài viết hiện tại.</div>
+          </div>
+        </div>
+
+        <!-- Right Column: Manual Self-Scoring & Checklist -->
+        <div class="stack">
+          <div class="card stack">
+            <div class="row" style="justify-content: space-between;">
+              <div>
+                <h2 class="card-title">Tự chấm điểm (0–10)</h2>
+                <div class="muted">Đối chiếu trực tiếp mô tả Official Rating Scale</div>
+              </div>
+              <div class="score-pill">
+                <div style="font-size: 10px; font-weight: 800;">TB Tự chấm</div>
+                <div class="score-val" id="manual-avg-val">0.0</div>
+              </div>
+            </div>
+
+            <div id="sliders-container" class="stack"></div>
+          </div>
+
+          <div class="card stack">
+            <h2 class="card-title">Checklist ước lượng nhanh</h2>
+            <div id="checklist-container" class="stack" style="gap: 7px; font-size: 13px;"></div>
+            <div class="row" style="justify-content: space-between; padding-top: 6px; border-top: 1px solid var(--line-soft);">
+              <span class="muted" id="checklist-result">Band gợi ý: —</span>
+              <button type="button" class="btn btn-sm" id="btn-apply-checklist">Áp vào 4 thanh trượt</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RATING SCALE EXPLORER -->
+    <section id="tab-rating" class="card stack hidden">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <h2 class="card-title">Official Rating Scale — VSTEP Writing</h2>
+          <div class="muted">Thang điểm 0–10 (mô tả chi tiết 1–10 theo Task 1 &amp; Task 2)</div>
+        </div>
+        <div class="row">
+          <select id="scale-task-filter" class="select" style="width: auto;">
+            <option value="task1">Task 1 (Letter / Email)</option>
+            <option value="task2">Task 2 (Essay)</option>
+          </select>
+          <input id="scale-search" class="input" style="width: 220px;" placeholder="Tìm từ khóa (tone, cohesive...)" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 70px;">Band</th>
+              <th>Task Fulfilment</th>
+              <th>Organization</th>
+              <th>Vocabulary</th>
+              <th>Grammar</th>
+            </tr>
+          </thead>
+          <tbody id="scale-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY -->
+    <section id="tab-history" class="card stack hidden">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <h2 class="card-title">Lịch sử bài viết &amp; báo cáo chấm</h2>
+          <div class="muted">Lưu cục bộ trong trình duyệt (localStorage)</div>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" id="btn-clear-history">Xóa toàn bộ lịch sử</button>
+      </div>
+      <div id="history-list" class="stack"></div>
+    </section>
+  </main>
+
+  <div id="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'vstep_writing_ctu_2026_v3';
+
+      // Exact Official Rating Scale descriptors (Task 1 & Task 2, bands 1-10 + 0)
+      const RATING_SCALE = {
+        task1: [
+          { band: 10, tf: 'Covers all requirements effectively; fulfills all communicative purposes with consistent, appropriate tone; fully develops key points with relevant detail.', org: 'Organizes information logically; uses variety of cohesive devices & organizational patterns flexibly; paragraphing sufficient & appropriate.', vocab: 'Wide range of vocabulary including less common lexis precisely & flexibly; full control of style & collocation; errors very rare (1–2 minor slips).', gram: 'Wide range of simple & complex structures precisely & flexibly; errors very rare (1–2 minor slips).' },
+          { band: 9, tf: 'Covers all requirements effectively; clearly fulfills communicative purposes with consistent tone; fully develops key points.', org: 'Organizes ideas coherently; uses cohesive devices & organizational patterns effectively; paragraphing appropriate.', vocab: 'Wide range of vocabulary including less common lexis precisely; good control of style & collocation; non-systematic errors.', gram: 'Wide range of simple & complex structures precisely; vast majority of sentences error-free.' },
+          { band: 8, tf: 'Covers all requirements; generally clear purpose with 1–2 minor tone inconsistencies; develops most key points.', org: 'Coherent organization; linking words & cohesive devices mostly appropriate (some under/overuse).', vocab: 'Good range including less common lexis; good control of style & collocation; minor non-impending errors.', gram: 'Variety of simple & complex structures with good control; majority of sentences error-free.' },
+          { band: 7, tf: 'Covers all requirements effectively (format may be slightly off); clear purpose with some tone inconsistencies; adequately presents key points.', org: 'Coherent organization; variety of linking words & cohesive devices accurately within/across sentences.', vocab: 'Sufficient range; attempts less common lexis with occasional inappropriacies; errors do not impede communication.', gram: 'Simple & complex structures relatively effective; errors rarely lead to misunderstanding.' },
+          { band: 6, tf: 'Covers almost all requirements; format may be inappropriate in places; some tone inconsistencies; a few details inappropriate.', org: 'Generally coherent; linking words & limited cohesive devices with some inappropriacies.', vocab: 'Sufficient range; attempts less common lexis but most are faulty; errors do not impede communication.', gram: 'Simple structures & attempts some complex structures; errors rarely lead to misunderstanding.' },
+          { band: 5, tf: 'Partially covers requirements; purpose unclear in places; tone inconsistencies; inadequately presents key points.', org: 'Fairly coherent; familiar cohesive devices with inaccuracies.', vocab: 'Adequate range but overuses certain items; errors may impede comprehension at times.', gram: 'Good control of simple structures; complex structures mostly faulty; errors normally do not impede comprehension.' },
+          { band: 4, tf: 'Partially covers requirements; fails to clearly present purpose; inappropriate tone; confusing/repetitive parts.', org: 'Some organization; basic linking words with repetitions & inaccuracies.', vocab: 'Basic vocabulary with acceptable control; noticeable errors impede comprehension at times.', gram: 'Adequate simple structures; complex structures unsuccessful; frequent errors impede comprehension.' },
+          { band: 3, tf: 'Does not address any part of task; limited ideas largely irrelevant/repetitive.', org: 'Series of simple sentences linked only by basic high-frequency words.', vocab: 'Limited basic vocabulary; frequent errors distort meaning.', gram: 'Some simple structures correct; frequent basic errors distort meaning.' },
+          { band: 2, tf: 'Barely responds to task; very limited content.', org: 'Very little control of organizational features.', vocab: 'Very limited words/phrases; dominant errors distort meaning.', gram: 'Only memorized structures; dominant errors distort meaning.' },
+          { band: 1, tf: 'Totally irrelevant or incomprehensible.', org: 'No organizational features.', vocab: 'Only a few isolated words.', gram: 'Cannot use sentence forms at all.' },
+          { band: 0, tf: 'No attempt / blank response.', org: 'N/A', vocab: 'N/A', gram: 'N/A' }
+        ],
+        task2: [
+          { band: 10, tf: 'Covers all requirements efficiently & effectively; fully-developed response with relevant, extended, well-supported ideas.', org: 'Logical organization; flexible cohesive devices & organizational patterns; appropriate paragraphing.', vocab: 'Wide range including less common lexis precisely & flexibly; full control of style & collocation; 1–2 minor slips.', gram: 'Wide range of simple & complex structures precisely & flexibly; 1–2 minor slips.' },
+          { band: 9, tf: 'Covers all requirements effectively; clear position throughout; well-developed, relevant, extended ideas.', org: 'Coherent organization; effective cohesive devices & paragraphing.', vocab: 'Wide range including less common lexis precisely; good control of style & collocation.', gram: 'Wide range of simple & complex structures precisely; vast majority error-free.' },
+          { band: 8, tf: 'Covers all requirements; generally clear position throughout; develops main ideas with mostly relevant details.', org: 'Coherent organization; linking words & cohesive devices mostly appropriate; manages paragraphing well.', vocab: 'Good range including less common lexis appropriately; good control of style & collocation.', gram: 'Variety of simple & complex structures with good control; majority error-free.' },
+          { band: 7, tf: 'Covers all requirements; generally clear position (conclusion may repeat); 1–2 ideas not fully developed.', org: 'Coherent organization; variety of linking words & cohesive devices accurately; manages paragraphing well.', vocab: 'Sufficient range; attempts less common lexis with occasional inappropriacies.', gram: 'Simple & complex structures relatively effective; errors rarely lead to misunderstanding.' },
+          { band: 6, tf: 'Covers almost all requirements; position sometimes unclear/repetitive; some ideas underdeveloped.', org: 'Generally coherent; limited cohesive devices with some inappropriacies; relatively good paragraphing.', vocab: 'Sufficient range; attempts less common lexis but most are faulty.', gram: 'Simple structures & attempts complex structures; errors rarely lead to misunderstanding.' },
+          { band: 5, tf: 'Partially covers requirements; position not always clear or no conclusion; some irrelevant details.', org: 'Fairly coherent; familiar cohesive devices with inaccuracies; weak paragraphing.', vocab: 'Adequate range but overuses certain items; may impede comprehension at times.', gram: 'Good simple structures; complex structures mostly faulty.' },
+          { band: 4, tf: 'Partially covers requirements; unclear position; repetitive/insufficiently developed ideas.', org: 'Some organization; basic linking words with repetitions; confusing paragraphing.', vocab: 'Basic vocabulary; noticeable errors impede comprehension at times.', gram: 'Adequate simple structures; complex structures unsuccessful; frequent errors.' },
+          { band: 3, tf: 'Does not adequately address task (misunderstood prompt = max band 3); no clear position.', org: 'Series of simple sentences with basic linking words.', vocab: 'Limited basic vocabulary; frequent errors distort meaning.', gram: 'Some simple structures correct; frequent basic errors distort meaning.' },
+          { band: 2, tf: 'Barely responds; no position; 1–2 undeveloped ideas.', org: 'Very little control of organization.', vocab: 'Very limited words/phrases; dominant errors distort meaning.', gram: 'Only memorized structures; dominant errors distort meaning.' },
+          { band: 1, tf: 'Totally irrelevant, blank, or memorized response only.', org: 'No organizational features.', vocab: 'Only isolated words.', gram: 'Cannot use sentence forms at all.' },
+          { band: 0, tf: 'No attempt / blank response.', org: 'N/A', vocab: 'N/A', gram: 'N/A' }
+        ]
+      };
+
+      // CTU 2026 Prompt Bank (representative + full packs from uploaded PDFs)
+      const PROMPTS = {
+        task1: [
+          { id: 't1-sample', pack: 'SAMPLE', title: 'Đề chuẩn — Jack thăm quê (2 ngày)', prompt: 'You have received a letter from your English friend, Jack. He is visiting your hometown for two days next month and asks: Where would be the best place to stay? What places should we visit? Which means of transport is suitable for getting around? Write a letter responding to Jack (~120 words).' },
+          { id: 't1-06-1', pack: '06/2026', title: '06/2026 #1 — Khách sạn cho nhóm 12 người', prompt: 'Your friend Tom is planning a trip to a hotel in your hometown for 12 people. Answer: information about the hotel, interesting shops, and a sports centre nearby.' },
+          { id: 't1-06-12', pack: '06/2026', title: '06/2026 #12 — Thư khiếu nại phòng khách sạn', prompt: 'Write a letter of complaint to the hotel manager: describe the issue with your room, explain how it affected your stay, and request specific action.' },
+          { id: 't1-08-1-2', pack: '08/2026 (1)', title: '08/2026 (1) #2 — Sự kiện thể thao ở trường', prompt: 'Your school is hosting a sports event. Answer: Are you joining? What sports would you play? Where should we meet?' },
+          { id: 't1-08-2-6', pack: '08/2026 (2)', title: '08/2026 (2) #6 — Lời khuyên thuyết trình', prompt: 'Your friend is nervous about a presentation. Answer: Have you given one? How did you overcome nervousness? What advice do you have?' },
+          { id: 't1-10-1-2', pack: '10/2026 (1)', title: '10/2026 (1) #2 — Michael lần đầu tới Hà Nội', prompt: 'Michael is visiting Hanoi for the first time. Answer: most popular public transport, most convenient option, taxi or bus to the airport.' },
+          { id: 't1-10-2-6', pack: '10/2026 (2)', title: '10/2026 (2) #6 — Tuyển giáo viên trung tâm', prompt: 'As a language centre manager, reply to an applicant: understanding students, young vs older teachers, outdoor teaching, required degrees/certificates.' },
+          { id: 't1-11-5', pack: '11/2026', title: '11/2026 #5 — Phản hồi tiệc cuối năm', prompt: 'Write an email to your manager about the year-end party: how you felt, what you liked most, and recommendations for future parties.' },
+          { id: 't1-11-20', pack: '11/2026', title: '11/2026 #20 — Đánh giá dịch vụ khách sạn', prompt: 'Write an email to the hotel manager: your stay experience, favorite activities, and recommendations to improve services.' }
+        ],
+        task2: [
+          { id: 't2-sample', pack: 'SAMPLE', title: 'Đề chuẩn — Trách nhiệm giải quyết ô nhiễm không khí', prompt: '"Today, air pollution is a serious problem... Some people believe solving air pollution is the government\'s responsibility, while others think individuals should also take action." Give your opinion with reasons and examples (at least 250 words).' },
+          { id: 't2-06-1', pack: '06/2026', title: '06/2026 #1 — Bảo tồn đa dạng sinh học', prompt: 'Biodiversity is decreasing due to pollution, climate change, and habitat loss. Discuss what can be done to maintain biodiversity.' },
+          { id: 't2-06-8', pack: '06/2026', title: '06/2026 #8 — Công cụ dịch thuật', prompt: 'Discuss the advantages and disadvantages of using translation tools.' },
+          { id: 't2-08-1-1', pack: '08/2026 (1)', title: '08/2026 (1) #1 — Bắt nạt qua mạng (Cyberbullying)', prompt: 'Discuss the effects of cyberbullying on individuals and suggest ways to prevent it.' },
+          { id: 't2-08-2-5', pack: '08/2026 (2)', title: '08/2026 (2) #5 — Smartphone trong trường học', prompt: 'Discuss both views on allowing vs banning smartphones in schools and give your opinion.' },
+          { id: 't2-10-1-1', pack: '10/2026 (1)', title: '10/2026 (1) #1 — Học truyền thống vs Học trực tuyến', prompt: 'To what extent do you agree or disagree that traditional classes are better than online classes?' },
+          { id: 't2-10-2-1', pack: '10/2026 (2)', title: '10/2026 (2) #1 — Gap year trước đại học', prompt: 'Discuss the reasons why more students should take a gap year before entering university.' },
+          { id: 't2-11-1', pack: '11/2026', title: '11/2026 #1 — Năng lượng xanh', prompt: 'Discuss the pros and cons of using alternative/green energy sources.' },
+          { id: 't2-11-27', pack: '11/2026', title: '11/2026 #27 — Dịch máy vs Biên dịch viên', prompt: 'To what extent do you agree or disagree that AI translation tools will replace human translators?' }
+        ]
+      };
+
+      const OUTLINES = {
+        task1_informal: 'Hi [Name],\n\nThanks for your email! I am so glad to hear that...\n\nRegarding [Question 1], I recommend...\nAs for [Question 2], you should definitely...\nFinally, about [Question 3], ...\n\nLet me know if you need anything else. Hope to see you soon!\n\nBest wishes,',
+        task1_formal: 'Dear Sir/Madam,\n\nI am writing to [state purpose: complain / apply for ...].\n\nFirst, [detail 1]. Moreover, [detail 2].\n\nTo resolve this matter, I would appreciate it if you could [requested action].\n\nYours faithfully,',
+        task2_opinion: 'Introduction: Paraphrase topic + clear thesis statement (position).\nBody 1: Main reason 1 + explanation + concrete example.\nBody 2: Main reason 2 + explanation + counterargument rebuttal.\nConclusion: Restate opinion + summary of key points.',
+        task2_both: 'Introduction: Background + both views + your stance.\nBody 1: Arguments supporting View A + example.\nBody 2: Arguments supporting View B + example.\nConclusion: Balanced summary + reaffirm your opinion.',
+        task2_causes: 'Introduction: Context + focus of essay.\nBody 1: Key causes / advantages + examples.\nBody 2: Practical solutions / disadvantages + examples.\nConclusion: Wrap up main takeaways.'
+      };
+
+      const CHECKLIST_ITEMS = [
+        { id: 'c1', label: 'Đủ ý hỏi / trả lời đúng trọng tâm đề', pts: 2 },
+        { id: 'c2', label: 'Độ dài sát chuẩn (~120 từ T1 / ≥250 từ T2)', pts: 2 },
+        { id: 'c3', label: 'Chia đoạn rõ ràng & có từ nối liên kết', pts: 2 },
+        { id: 'c4', label: 'Văn phong nhất quán (thân thiện / trang trọng)', pts: 2 },
+        { id: 'c5', label: 'Có câu phức & ít lỗi ngữ pháp/chính tả', pts: 2 }
+      ];
+
+      const defaultDraft = (task) => ({
+        promptId: PROMPTS[task][0].id,
+        customPrompt: '',
+        useCustomPrompt: false,
+        text: '',
+        scores: { tf: 6, org: 6, vocab: 6, gram: 6 },
+        checklist: [true, false, true, true, false],
+        aiReport: null
+      });
+
+      const defaultState = () => ({
+        activeTab: 'lab',
+        task: 'task1',
+        packFilter: 'ALL',
+        api: { key: '', model: 'gemini-2.5-flash', syncScores: true, collapsed: false },
+        drafts: { task1: defaultDraft('task1'), task2: defaultDraft('task2') },
+        history: []
+      });
+
+      let state = loadState();
+      let timerSec = state.task === 'task1' ? 20 * 60 : 40 * 60;
+      let timerInterval = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            ...base,
+            ...parsed,
+            api: { ...base.api, ...(parsed.api || {}) },
+            drafts: {
+              task1: { ...defaultDraft('task1'), ...(parsed.drafts?.task1 || {}) },
+              task2: { ...defaultDraft('task2'), ...(parsed.drafts?.task2 || {}) }
+            },
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      function saveState(msg = 'Đã lưu nháp') {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const el = document.getElementById('draft-save-status');
+          if (el) el.textContent = `${msg} · ${new Date().toLocaleTimeString('vi-VN')}`;
+        } catch {
+          toast('Không thể lưu vào localStorage (bộ nhớ đầy hoặc bị chặn).');
+        }
+      }
+
+      function toast(message) {
+        const wrap = document.getElementById('toast-wrap');
+        const div = document.createElement('div');
+        div.className = 'toast';
+        div.textContent = message;
+        wrap.appendChild(div);
+        setTimeout(() => div.remove(), 3400);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function copySafe(text, okMsg = 'Đã sao chép.') {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast(okMsg);
+        } catch {
+          toast('Không thể sao chép tự động.');
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      function downloadFile(filename, content) {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function roundToHalf(n) {
+        return Math.round(Number(n) * 2) / 2;
+      }
+
+      function clamp0to10(n) {
+        const x = Number(n);
+        if (Number.isNaN(x)) return 0;
+        return Math.max(0, Math.min(10, Math.round(x)));
+      }
+
+      function getScaleRow(task, band) {
+        const b = clamp0to10(band);
+        return RATING_SCALE[task].find((r) => r.band === b) || RATING_SCALE[task][RATING_SCALE[task].length - 1];
+      }
+
+      function getCurrentDraft() {
+        return state.drafts[state.task];
+      }
+
+      function getPromptText() {
+        const d = getCurrentDraft();
+        if (d.useCustomPrompt) return d.customPrompt.trim();
+        const found = PROMPTS[state.task].find((p) => p.id === d.promptId) || PROMPTS[state.task][0];
+        return found ? found.prompt : '';
+      }
+
+      // API Bar sync
+      function renderApiBar() {
+        const hasKey = Boolean((state.api.key || '').trim());
+        const badge = document.getElementById('api-status-badge');
+        badge.textContent = hasKey ? 'Đã lưu Key' : 'Chưa có API Key';
+        badge.className = hasKey ? 'badge badge-ok' : 'badge badge-warn';
+
+        document.getElementById('api-key-input').value = state.api.key || '';
+        document.getElementById('api-model-select').value = state.api.model || 'gemini-2.5-flash';
+        document.getElementById('sync-scores-toggle').checked = Boolean(state.api.syncScores);
+
+        const body = document.getElementById('api-bar-body');
+        const toggleBtn = document.getElementById('btn-toggle-api-bar');
+        body.classList.toggle('hidden', Boolean(state.api.collapsed));
+        toggleBtn.textContent = state.api.collapsed ? 'Mở rộng' : 'Thu gọn';
+      }
+
+      function showBanner(type, html) {
+        const el = document.getElementById('ai-status-banner');
+        el.className = `banner banner-${type}`;
+        el.innerHTML = html;
+        el.classList.remove('hidden');
+      }
+
+      function hideBanner() {
+        const el = document.getElementById('ai-status-banner');
+        el.classList.add('hidden');
+        el.innerHTML = '';
+      }
+
+      // Word count & progress
+      function updateWordStats() {
+        const text = getCurrentDraft().text || '';
+        const trimmed = text.trim();
+        const words = trimmed ? trimmed.split(/\s+/).length : 0;
+        const paras = trimmed ? trimmed.split(/\n\s*\n/).filter((p) => p.trim()).length : 0;
+        const target = state.task === 'task1' ? 120 : 250;
+        const pct = Math.min(100, Math.round((words / target) * 100));
+
+        const fill = document.getElementById('word-progress');
+        fill.style.width = `${pct}%`;
+        fill.style.background = words >= target ? 'var(--ok)' : words >= target * 0.7 ? 'var(--primary)' : 'var(--warn)';
+
+        document.getElementById('word-count-label').textContent = `${words} từ · ${paras} đoạn`;
+        document.getElementById('word-target-info').textContent =
+          state.task === 'task1' ? `Mục tiêu: ~120 từ (${pct}%)` : `Mục tiêu: ≥250 từ (${pct}%)`;
+      }
+
+      // Prompt dropdowns
+      function renderPromptOptions() {
+        const list = PROMPTS[state.task].filter((p) => {
+          if (state.packFilter === 'ALL') return true;
+          return p.pack === state.packFilter;
+        });
+        const sel = document.getElementById('prompt-select');
+        const d = getCurrentDraft();
+        const source = list.length ? list : PROMPTS[state.task];
+        sel.innerHTML = source.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)}</option>`).join('');
+        if (source.some((p) => p.id === d.promptId)) {
+          sel.value = d.promptId;
+        } else {
+          d.promptId = source[0].id;
+          sel.value = source[0].id;
+        }
+      }
+
+      // Sliders & Checklist
+      function renderSliders() {
+        const d = getCurrentDraft();
+        const defs = [
+          ['tf', 'Task Fulfilment'],
+          ['org', 'Organization'],
+          ['vocab', 'Vocabulary'],
+          ['gram', 'Grammar']
+        ];
+        const container = document.getElementById('sliders-container');
+        container.innerHTML = defs.map(([k, label]) => {
+          const val = clamp0to10(d.scores[k]);
+          const row = getScaleRow(state.task, val);
+          const desc = k === 'tf' ? row.tf : k === 'org' ? row.org : k === 'vocab' ? row.vocab : row.gram;
+          return `
+            <div class="crit-card" style="display:flex; flex-direction:column; gap:6px;">
+              <div class="row" style="justify-content:space-between;">
+                <strong style="font-size:13px;">${label}</strong>
+                <div class="row" style="gap:6px;">
+                  <select class="select score-select" data-k="${k}" style="width:auto; padding:3px 7px; font-size:12px;">
+                    ${Array.from({ length: 11 }, (_, i) => `<option value="${i}" ${i === val ? 'selected' : ''}>Band ${i}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <input type="range" min="0" max="10" step="1" value="${val}" class="score-range" data-k="${k}" />
+              <div class="muted" style="font-size:11.5px;">${escapeHtml(desc)}</div>
+            </div>
+          `;
+        }).join('');
+
+        const avg = (d.scores.tf + d.scores.org + d.scores.vocab + d.scores.gram) / 4;
+        document.getElementById('manual-avg-val').textContent = roundToHalf(avg).toFixed(1);
+
+        container.querySelectorAll('.score-range, .score-select').forEach((el) => {
+          el.addEventListener('input', (e) => {
+            const k = e.target.dataset.k;
+            d.scores[k] = clamp0to10(e.target.value);
+            saveState('Đã cập nhật điểm tự chấm');
+            renderSliders();
+          });
+        });
+      }
+
+      function renderChecklist() {
+        const d = getCurrentDraft();
+        const box = document.getElementById('checklist-container');
+        box.innerHTML = CHECKLIST_ITEMS.map((item, idx) => `
+          <label class="row" style="cursor:pointer;">
+            <input type="checkbox" class="chk-item" data-idx="${idx}" ${d.checklist[idx] ? 'checked' : ''} />
+            <span>${escapeHtml(item.label)}</span>
+          </label>
+        `).join('');
+
+        const totalPts = CHECKLIST_ITEMS.reduce((sum, item, idx) => sum + (d.checklist[idx] ? item.pts : 0), 0);
+        document.getElementById('checklist-result').textContent = `Band gợi ý: ${totalPts}/10`;
+
+        box.querySelectorAll('.chk-item').forEach((el) => {
+          el.addEventListener('change', (e) => {
+            d.checklist[Number(e.target.dataset.idx)] = e.target.checked;
+            saveState();
+            renderChecklist();
+          });
+        });
+      }
+
+      // AI Report rendering
+      function renderAiReport(report) {
+        const badge = document.getElementById('ai-source-badge');
+        const meta = document.getElementById('ai-report-meta');
+        const overallEl = document.getElementById('ai-overall-val');
+        const body = document.getElementById('ai-report-body');
+
+        if (!report) {
+          badge.textContent = 'Chưa chấm';
+          badge.className = 'badge badge-info';
+          meta.textContent = 'Nhấn "Nộp bài & Chấm AI" để chấm theo Official Rating Scale.';
+          overallEl.textContent = '—';
+          body.innerHTML = 'Chưa có báo cáo chấm cho bài viết hiện tại.';
+          return;
+        }
+
+        const isGemini = report.source === 'gemini';
+        badge.textContent = isGemini ? `Gemini · ${report.model || ''}` : 'Offline Heuristic (Scale CTU)';
+        badge.className = isGemini ? 'badge badge-ok' : 'badge badge-warn';
+        meta.textContent = `Chấm lúc ${report.gradedAt || ''} · ${report.summary || ''}`;
+        overallEl.textContent = Number(report.overallScore).toFixed(1);
+
+        const critOrder = [
+          ['task_fulfilment', 'Task Fulfilment'],
+          ['organization', 'Organization'],
+          ['vocabulary', 'Vocabulary'],
+          ['grammar', 'Grammar']
+        ];
+
+        const critHtml = critOrder.map(([key, label]) => {
+          const c = report.criteria?.[key] || {};
+          return `
+            <div class="crit-card" style="display:flex; flex-direction:column; gap:6px;">
+              <div class="row" style="justify-content:space-between;">
+                <strong style="font-size:13px;">${label}</strong>
+                <span class="badge badge-info">Band ${clamp0to10(c.score)}/10</span>
+              </div>
+              <div style="font-size:12.5px; color:#1e293b;">${escapeHtml(c.justification || '')}</div>
+              ${c.evidence ? `<div class="quote">"${escapeHtml(c.evidence)}"</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        const listBlock = (title, items) => {
+          if (!Array.isArray(items) || !items.length) return '';
+          return `
+            <div class="crit-card">
+              <strong style="font-size:12.5px; display:block; margin-bottom:4px;">${title}</strong>
+              <ul style="margin:0; padding-left:18px; font-size:12.5px; color:#334155;">
+                ${items.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}
+              </ul>
+            </div>
+          `;
+        };
+
+        const rewrites = Array.isArray(report.rewrittenSamples) && report.rewrittenSamples.length
+          ? `
+            <div class="crit-card">
+              <strong style="font-size:12.5px; display:block; margin-bottom:6px;">Câu viết lại gợi ý</strong>
+              <div class="stack" style="gap:6px;">
+                ${report.rewrittenSamples.map((r) => `
+                  <div class="quote" style="font-size:12px;">
+                    ${r.original ? `<div style="color:var(--err); text-decoration:line-through;">${escapeHtml(r.original)}</div>` : ''}
+                    <div style="color:var(--ok); font-weight:600;">${escapeHtml(r.revised || r)}</div>
+                    ${r.note ? `<div class="muted">${escapeHtml(r.note)}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+        body.innerHTML = `
+          <div class="stack">
+            <div class="grid-2">${critHtml}</div>
+            <div class="grid-2">
+              ${listBlock('Điểm mạnh', report.strengths)}
+              ${listBlock('Cần cải thiện', report.improvements)}
+            </div>
+            ${rewrites}
+          </div>
+        `;
+      }
+
+      // Offline heuristic scorer grounded in Official Rating Scale
+      function runOfflineGrader(task, promptText, essayText) {
+        const wordsArr = essayText.trim().split(/\s+/).filter(Boolean);
+        const wc = wordsArr.length;
+        const paras = essayText.trim().split(/\n\s*\n/).filter((p) => p.trim()).length;
+        const lower = essayText.toLowerCase();
+        const target = task === 'task1' ? 120 : 250;
+
+        let tf = wc >= target * 0.85 ? 7 : wc >= target * 0.6 ? 6 : 5;
+        if (task === 'task1' && /\b(dear|hi|hello)\b/i.test(essayText)) tf = Math.min(8, tf + 1);
+        if (task === 'task2' && /\b(in conclusion|to sum up|overall)\b/i.test(lower)) tf = Math.min(8, tf + 1);
+
+        let org = paras >= (task === 'task1' ? 3 : 4) ? 7 : paras >= 2 ? 6 : 4;
+        const connectors = (lower.match(/\b(however|moreover|furthermore|therefore|consequently|firstly|secondly|finally|on the other hand)\b/g) || []).length;
+        if (connectors >= 2) org = Math.min(8, org + 1);
+
+        const uniqueTokens = new Set(lower.match(/[a-z']+/g) || []);
+        const vocab = uniqueTokens.size >= 90 ? 7 : uniqueTokens.size >= 55 ? 6 : 5;
+
+        const sentences = essayText.split(/[.!?]+/).filter((s) => s.trim()).length || 1;
+        const avgLen = wc / sentences;
+        const grammar = avgLen >= 10 && avgLen <= 28 ? 7 : 6;
+
+        const criteria = {
+          task_fulfilment: {
+            score: tf,
+            justification: `${getScaleRow(task, tf).tf} (Độ dài ${wc} từ, mục tiêu ${task === 'task1' ? '~120' : '≥250'}).`,
+            evidence: wordsArr.slice(0, 14).join(' ')
+          },
+          organization: {
+            score: org,
+            justification: `${getScaleRow(task, org).org} (${paras} đoạn, ${connectors} từ nối).`,
+            evidence: essayText.split('\n')[0]?.slice(0, 110) || ''
+          },
+          vocabulary: {
+            score: vocab,
+            justification: `${getScaleRow(task, vocab).vocab} (${uniqueTokens.size} từ vựng phân biệt).`,
+            evidence: ''
+          },
+          grammar: {
+            score: grammar,
+            justification: `${getScaleRow(task, grammar).gram} (TB ${avgLen.toFixed(1)} từ/câu).`,
+            evidence: ''
+          }
+        };
+
+        const overallScore = roundToHalf((tf + org + vocab + grammar) / 4);
+        return {
+          source: 'offline',
+          model: 'Rubric CTU',
+          gradedAt: new Date().toLocaleString('vi-VN'),
+          overallScore,
+          summary: 'Chấm mô phỏng offline bám sát thang điểm CTU (không gọi API Gemini).',
+          criteria,
+          strengths: [
+            wc >= target * 0.8 ? 'Độ dài đáp ứng sát yêu cầu đề.' : 'Đã có khung bài viết cơ bản.',
+            connectors >= 2 ? 'Có sử dụng từ nối liên kết ý.' : 'Nội dung dễ đọc.'
+          ],
+          improvements: [
+            wc < target ? `Bổ sung thêm ý để đạt ${task === 'task1' ? '~120' : '≥250'} từ.` : 'Rà soát lại độ chính xác của collocation.',
+            'Kiểm tra mạo từ, thì động từ và dấu câu trước khi thi.'
+          ],
+          rewrittenSamples: [
+            {
+              revised: task === 'task1'
+                ? 'I am writing to share a few recommendations for your upcoming trip to my hometown.'
+                : 'While governments play a vital role, individual actions are equally essential to mitigate air pollution.',
+              note: 'Câu mở đầu chuẩn văn phong VSTEP.'
+            }
+          ]
+        };
+      }
+
+      // Safe JSON extraction for Gemini response
+      function parseGeminiJson(rawText) {
+        if (!rawText) throw new Error('Gemini trả về nội dung rỗng.');
+        const cleaned = rawText
+          .replace(/^```json\s*/i, '')
+          .replace(/^```\s*/i, '')
+          .replace(/```\s*$/i, '')
+          .trim();
+        try {
+          return JSON.parse(cleaned);
+        } catch {
+          const match = cleaned.match(/\{[\s\S]*\}/);
+          if (!match) throw new Error('Không thể phân tích JSON từ phản hồi Gemini.');
+          return JSON.parse(match[0]);
+        }
+      }
+
+      async function gradeWithGemini(task, promptText, essayText, apiKey, model) {
+        const scaleCompact = RATING_SCALE[task]
+          .map((r) => `Band ${r.band}: TF=${r.tf} | ORG=${r.org} | VOC=${r.vocab} | GRA=${r.gram}`)
+          .join('\n');
+
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const payload = {
+          systemInstruction: {
+            parts: [{
+              text: [
+                `You are a strict VSTEP Writing examiner for ${task.toUpperCase()}.`,
+                `Grade strictly using the OFFICIAL RATING SCALE (0-10) below:\n${scaleCompact}`,
+                'Return ONLY valid JSON with keys: overallScore (number, 0.5 step), summary (string), criteria ({task_fulfilment, organization, vocabulary, grammar} each with {score:0-10, justification:string, evidence:string}), strengths (string[]), improvements (string[]), rewrittenSamples ({original?:string, revised:string, note?:string}[]).'
+              ].join('\n')
+            }]
+          },
+          contents: [{
+            role: 'user',
+            parts: [{ text: `TASK: ${task.toUpperCase()}\nPROMPT:\n${promptText}\n\nESSAY:\n${essayText}` }]
+          }],
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: 'application/json'
+          }
+        };
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errBody = await res.text().catch(() => '');
+          let reason = `HTTP ${res.status}`;
+          if (res.status === 400 || res.status === 403) reason = `API Key không hợp lệ hoặc bị từ chối (${res.status})`;
+          else if (res.status === 429) reason = `Vượt hạn mức / quota Gemini (429)`;
+          else if (res.status >= 500) reason = `Máy chủ Gemini đang bận (${res.status})`;
+          throw new Error(`${reason}${errBody ? ` — ${errBody.slice(0, 140)}` : ''}`);
+        }
+
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = parseGeminiJson(rawText);
+
+        const norm = (k) => {
+          const item = parsed?.criteria?.[k] || {};
+          return {
+            score: clamp0to10(item.score),
+            justification: String(item.justification || getScaleRow(task, item.score ?? 5).tf),
+            evidence: String(item.evidence || '')
+          };
+        };
+
+        const criteria = {
+          task_fulfilment: norm('task_fulfilment'),
+          organization: norm('organization'),
+          vocabulary: norm('vocabulary'),
+          grammar: norm('grammar')
+        };
+
+        const computedAvg = roundToHalf(
+          (criteria.task_fulfilment.score + criteria.organization.score + criteria.vocabulary.score + criteria.grammar.score) / 4
+        );
+
+        return {
+          source: 'gemini',
+          model,
+          gradedAt: new Date().toLocaleString('vi-VN'),
+          overallScore: typeof parsed.overallScore === 'number' ? roundToHalf(Math.max(0, Math.min(10, parsed.overallScore))) : computedAvg,
+          summary: String(parsed.summary || 'Đã chấm theo Official Rating Scale.'),
+          criteria,
+          strengths: Array.isArray(parsed.strengths) ? parsed.strengths.map(String) : [],
+          improvements: Array.isArray(parsed.improvements) ? parsed.improvements.map(String) : [],
+          rewrittenSamples: Array.isArray(parsed.rewrittenSamples) ? parsed.rewrittenSamples : []
+        };
+      }
+
+      function applyReportToStateAndHistory(report) {
+        const d = getCurrentDraft();
+        d.aiReport = report;
+
+        if (state.api.syncScores && report?.criteria) {
+          d.scores = {
+            tf: clamp0to10(report.criteria.task_fulfilment.score),
+            org: clamp0to10(report.criteria.organization.score),
+            vocab: clamp0to10(report.criteria.vocabulary.score),
+            gram: clamp0to10(report.criteria.grammar.score)
+          };
+        }
+
+        const record = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          task: state.task,
+          prompt: getPromptText(),
+          text: d.text,
+          scores: { ...d.scores },
+          aiReport: report,
+          words: d.text.trim().split(/\s+/).filter(Boolean).length,
+          createdAt: new Date().toLocaleString('vi-VN')
+        };
+        state.history.unshift(record);
+        if (state.history.length > 50) state.history.pop();
+
+        saveState('Đã lưu & chấm xong');
+        renderSliders();
+        renderAiReport(report);
+        renderHistory();
+      }
+
+      async function handleSubmitAi() {
+        const d = getCurrentDraft();
+        const essay = (d.text || '').trim();
+        if (!essay) {
+          toast('Vui lòng viết bài trước khi nộp.');
+          return;
+        }
+
+        const apiKey = (state.api.key || '').trim();
+        const model = state.api.model || 'gemini-2.5-flash';
+        const promptText = getPromptText();
+
+        if (!apiKey) {
+          showBanner('warn',
+            '<strong>Chưa có Gemini API Key.</strong> Bạn có thể dán API Key ở thanh phía trên để chấm trực tiếp, hoặc bấm ' +
+            '<button type="button" class="btn btn-sm" id="banner-offline-btn">Chấm Offline ngay</button>.'
+          );
+          document.getElementById('banner-offline-btn')?.addEventListener('click', () => {
+            const rep = runOfflineGrader(state.task, promptText, essay);
+            applyReportToStateAndHistory(rep);
+            hideBanner();
+            toast('Đã chấm Offline theo Scale CTU.');
+          });
+          return;
+        }
+
+        hideBanner();
+        const btn = document.getElementById('btn-submit-ai');
+        const spinner = document.getElementById('ai-spinner');
+        const btnText = document.getElementById('ai-btn-text');
+        btn.disabled = true;
+        spinner.classList.remove('hidden');
+        btnText.textContent = 'Đang chấm AI...';
+
+        try {
+          const report = await gradeWithGemini(state.task, promptText, essay, apiKey, model);
+          applyReportToStateAndHistory(report);
+          showBanner('ok', `Chấm AI hoàn tất · Điểm tổng: <strong>${report.overallScore.toFixed(1)}/10</strong>.`);
+          toast(`Chấm AI xong: ${report.overallScore.toFixed(1)}/10`);
+        } catch (err) {
+          showBanner('err',
+            `<strong>Lỗi gọi Gemini API:</strong> ${escapeHtml(err.message)}<br/>` +
+            '<div class="row" style="margin-top:8px;">' +
+            '<button type="button" class="btn btn-sm" id="banner-focus-key">Sửa API Key</button>' +
+            '<button type="button" class="btn btn-sm btn-primary" id="banner-fallback-offline">Chấm Offline (Scale CTU)</button>' +
+            '</div>'
+          );
+          document.getElementById('banner-focus-key')?.addEventListener('click', () => {
+            state.api.collapsed = false;
+            renderApiBar();
+            document.getElementById('api-key-input').focus();
+          });
+          document.getElementById('banner-fallback-offline')?.addEventListener('click', () => {
+            const rep = runOfflineGrader(state.task, promptText, essay);
+            applyReportToStateAndHistory(rep);
+            toast('Đã chấm Offline theo Scale CTU.');
+          });
+        } finally {
+          btn.disabled = false;
+          spinner.classList.add('hidden');
+          btnText.textContent = 'Nộp bài & Chấm AI';
+        }
+      }
+
+      // Rating Scale Table
+      function renderScaleTable() {
+        const task = document.getElementById('scale-task-filter').value;
+        const q = (document.getElementById('scale-search').value || '').trim().toLowerCase();
+        const rows = RATING_SCALE[task].filter((r) => {
+          if (!q) return true;
+          return `${r.band} ${r.tf} ${r.org} ${r.vocab} ${r.gram}`.toLowerCase().includes(q);
+        });
+        document.getElementById('scale-tbody').innerHTML = rows.map((r) => `
+          <tr>
+            <td><strong>Band ${r.band}</strong></td>
+            <td>${escapeHtml(r.tf)}</td>
+            <td>${escapeHtml(r.org)}</td>
+            <td>${escapeHtml(r.vocab)}</td>
+            <td>${escapeHtml(r.gram)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // History
+      function renderHistory() {
+        document.getElementById('hist-count').textContent = String(state.history.length);
+        const list = document.getElementById('history-list');
+        if (!state.history.length) {
+          list.innerHTML = '<div class="muted">Chưa có bài viết nào trong lịch sử.</div>';
+          return;
+        }
+        list.innerHTML = state.history.map((item) => `
+          <div class="crit-card" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="row" style="justify-content:space-between;">
+              <div class="row">
+                <span class="badge badge-info">${escapeHtml(item.task.toUpperCase())}</span>
+                <strong>${escapeHtml(item.createdAt)}</strong>
+                <span class="muted">· ${item.words} từ</span>
+                ${item.aiReport ? `<span class="badge badge-ok">AI: ${Number(item.aiReport.overallScore).toFixed(1)}/10</span>` : ''}
+              </div>
+              <div class="row">
+                <button type="button" class="btn btn-sm btn-primary hist-load" data-id="${escapeHtml(item.id)}">Nạp lại</button>
+                <button type="button" class="btn btn-sm btn-danger hist-del" data-id="${escapeHtml(item.id)}">Xóa</button>
+              </div>
+            </div>
+            <div class="muted" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.prompt)}</div>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('.hist-load').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = state.history.find((h) => h.id === btn.dataset.id);
+            if (!item) return;
+            state.task = item.task;
+            const d = getCurrentDraft();
+            d.useCustomPrompt = true;
+            d.customPrompt = item.prompt;
+            d.text = item.text;
+            d.scores = { ...item.scores };
+            d.aiReport = item.aiReport || null;
+            saveState('Đã nạp từ lịch sử');
+            switchTab('lab');
+            renderLab();
+            toast('Đã nạp bài viết vào Trình luyện.');
+          });
+        });
+
+        list.querySelectorAll('.hist-del').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.history = state.history.filter((h) => h.id !== btn.dataset.id);
+            saveState('Đã xóa bản ghi');
+            renderHistory();
+          });
+        });
+      }
+
+      // Timer
+      function renderTimer() {
+        const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+        const s = String(timerSec % 60).padStart(2, '0');
+        document.getElementById('timer-display').textContent = `${m}:${s}`;
+      }
+      function resetTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerSec = state.task === 'task1' ? 20 * 60 : 40 * 60;
+        renderTimer();
+      }
+
+      // Tabs
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('header .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+        document.getElementById('tab-lab').classList.toggle('hidden', tab !== 'lab');
+        document.getElementById('tab-rating').classList.toggle('hidden', tab !== 'rating');
+        document.getElementById('tab-history').classList.toggle('hidden', tab !== 'history');
+        if (tab === 'rating') renderScaleTable();
+        if (tab === 'history') renderHistory();
+      }
+
+      function renderLab() {
+        const isT1 = state.task === 'task1';
+        document.getElementById('btn-task1').classList.toggle('active', isT1);
+        document.getElementById('btn-task2').classList.toggle('active', !isT1);
+        document.getElementById('task-rule-badge').textContent = isT1 ? 'Thư / Email phản hồi' : 'Bài luận học thuật';
+
+        document.getElementById('pack-filter').value = state.packFilter;
+        renderPromptOptions();
+
+        const d = getCurrentDraft();
+        document.getElementById('use-custom-prompt').checked = Boolean(d.useCustomPrompt);
+        document.getElementById('prompt-editor').value = getPromptText();
+        document.getElementById('essay-editor').value = d.text || '';
+
+        updateWordStats();
+        renderSliders();
+        renderChecklist();
+        renderAiReport(d.aiReport || null);
+      }
+
+      function reportToText() {
+        const r = getCurrentDraft().aiReport;
+        if (!r) return '';
+        const lines = [
+          `VSTEP WRITING AI REPORT (${state.task.toUpperCase()})`,
+          `Source: ${r.source} (${r.model || ''}) | Overall: ${r.overallScore}/10 | Time: ${r.gradedAt}`,
+          `Summary: ${r.summary}`,
+          ''
+        ];
+        for (const [k, label] of [['task_fulfilment', 'Task Fulfilment'], ['organization', 'Organization'], ['vocabulary', 'Vocabulary'], ['grammar', 'Grammar']]) {
+          const c = r.criteria?.[k] || {};
+          lines.push(`${label}: ${c.score}/10 — ${c.justification || ''}`);
+          if (c.evidence) lines.push(`  Evidence: "${c.evidence}"`);
+        }
+        return lines.join('\n');
+      }
+
+      // Event bindings
+      document.querySelectorAll('header .tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      document.getElementById('btn-show-hide-key').addEventListener('click', () => {
+        const inp = document.getElementById('api-key-input');
+        const isPass = inp.type === 'password';
+        inp.type = isPass ? 'text' : 'password';
+        document.getElementById('btn-show-hide-key').textContent = isPass ? 'Ẩn' : 'Hiện';
+      });
+      document.getElementById('btn-toggle-api-bar').addEventListener('click', () => {
+        state.api.collapsed = !state.api.collapsed;
+        saveState();
+        renderApiBar();
+      });
+      document.getElementById('btn-save-key').addEventListener('click', () => {
+        state.api.key = document.getElementById('api-key-input').value.trim();
+        state.api.model = document.getElementById('api-model-select').value;
+        state.api.syncScores = document.getElementById('sync-scores-toggle').checked;
+        saveState('Đã lưu API Key');
+        renderApiBar();
+        toast(state.api.key ? 'Đã lưu Gemini API Key.' : 'API Key đang trống.');
+      });
+      document.getElementById('btn-clear-key').addEventListener('click', () => {
+        state.api.key = '';
+        saveState('Đã xóa API Key');
+        renderApiBar();
+        toast('Đã xóa API Key.');
+      });
+      document.getElementById('sync-scores-toggle').addEventListener('change', (e) => {
+        state.api.syncScores = e.target.checked;
+        saveState();
+      });
+      document.getElementById('api-model-select').addEventListener('change', (e) => {
+        state.api.model = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('btn-task1').addEventListener('click', () => { state.task = 'task1'; resetTimer(); saveState(); renderLab(); });
+      document.getElementById('btn-task2').addEventListener('click', () => { state.task = 'task2'; resetTimer(); saveState(); renderLab(); });
+
+      document.getElementById('pack-filter').addEventListener('change', (e) => {
+        state.packFilter = e.target.value;
+        getCurrentDraft().useCustomPrompt = false;
+        saveState();
+        renderLab();
+      });
+      document.getElementById('prompt-select').addEventListener('change', (e) => {
+        const d = getCurrentDraft();
+        d.promptId = e.target.value;
+        d.useCustomPrompt = false;
+        saveState();
+        document.getElementById('prompt-editor').value = getPromptText();
+      });
+      document.getElementById('use-custom-prompt').addEventListener('change', (e) => {
+        const d = getCurrentDraft();
+        d.useCustomPrompt = e.target.checked;
+        if (d.useCustomPrompt && !d.customPrompt) d.customPrompt = getPromptText();
+        saveState();
+        document.getElementById('prompt-editor').value = getPromptText();
+      });
+      document.getElementById('prompt-editor').addEventListener('input', (e) => {
+        const d = getCurrentDraft();
+        d.useCustomPrompt = true;
+        document.getElementById('use-custom-prompt').checked = true;
+        d.customPrompt = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('essay-editor').addEventListener('input', (e) => {
+        getCurrentDraft().text = e.target.value;
+        updateWordStats();
+        saveState('Đang lưu nháp');
+      });
+
+      document.getElementById('outline-select').addEventListener('change', (e) => {
+        const key = e.target.value;
+        if (!key || !OUTLINES[key]) return;
+        const editor = document.getElementById('essay-editor');
+        const sep = editor.value.trim() ? '\n\n' : '';
+        editor.value += sep + OUTLINES[key];
+        getCurrentDraft().text = editor.value;
+        updateWordStats();
+        saveState('Đã chèn dàn ý');
+        e.target.value = '';
+        toast('Đã chèn khung dàn ý.');
+      });
+
+      document.getElementById('btn-copy-essay').addEventListener('click', () => copySafe(getCurrentDraft().text || '', 'Đã sao chép bài viết.'));
+      document.getElementById('btn-export-txt').addEventListener('click', () => {
+        downloadFile(`vstep-${state.task}.txt`, `PROMPT:\n${getPromptText()}\n\nESSAY:\n${getCurrentDraft().text || ''}`);
+        toast('Đã xuất file .TXT.');
+      });
+      document.getElementById('btn-clear-essay').addEventListener('click', () => {
+        const d = getCurrentDraft();
+        d.text = '';
+        d.aiReport = null;
+        hideBanner();
+        saveState('Đã xóa bài');
+        renderLab();
+        toast('Đã xóa nội dung bài viết.');
+      });
+
+      document.getElementById('btn-submit-ai').addEventListener('click', handleSubmitAi);
+      document.getElementById('btn-offline-grade').addEventListener('click', () => {
+        const essay = (getCurrentDraft().text || '').trim();
+        if (!essay) return toast('Vui lòng viết bài trước khi chấm.');
+        const rep = runOfflineGrader(state.task, getPromptText(), essay);
+        applyReportToStateAndHistory(rep);
+        toast('Đã chấm Offline theo Scale CTU.');
+      });
+
+      document.getElementById('btn-copy-report').addEventListener('click', () => {
+        const txt = reportToText();
+        if (!txt) return toast('Chưa có báo cáo để sao chép.');
+        copySafe(txt, 'Đã sao chép báo cáo chấm AI.');
+      });
+      document.getElementById('btn-export-report').addEventListener('click', () => {
+        const txt = reportToText();
+        if (!txt) return toast('Chưa có báo cáo để xuất.');
+        downloadFile(`vstep-${state.task}-report.txt`, txt);
+        toast('Đã xuất báo cáo .TXT.');
+      });
+
+      document.getElementById('btn-apply-checklist').addEventListener('click', () => {
+        const d = getCurrentDraft();
+        const pts = CHECKLIST_ITEMS.reduce((sum, item, idx) => sum + (d.checklist[idx] ? item.pts : 0), 0);
+        d.scores = { tf: pts, org: pts, vocab: pts, gram: pts };
+        saveState('Đã áp dụng điểm checklist');
+        renderSliders();
+        toast(`Đã áp dụng Band ${pts} vào 4 thanh trượt.`);
+      });
+
+      document.getElementById('btn-timer-start').addEventListener('click', () => {
+        if (timerInterval) return;
+        timerInterval = setInterval(() => {
+          if (timerSec > 0) {
+            timerSec -= 1;
+            renderTimer();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            toast('Hết giờ làm bài!');
+          }
+        }, 1000);
+      });
+      document.getElementById('btn-timer-pause').addEventListener('click', () => { clearInterval(timerInterval); timerInterval = null; });
+      document.getElementById('btn-timer-reset').addEventListener('click', resetTimer);
+
+      document.getElementById('scale-task-filter').addEventListener('change', renderScaleTable);
+      document.getElementById('scale-search').addEventListener('input', renderScaleTable);
+
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        state.history = [];
+        saveState('Đã xóa lịch sử');
+        renderHistory();
+        toast('Đã xóa toàn bộ lịch sử.');
+      });
+
+      // Boot
+      renderApiBar();
+      resetTimer();
+      renderLab();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
